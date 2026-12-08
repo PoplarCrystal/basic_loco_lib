@@ -71,9 +71,9 @@ python scripts/mimic/csv_to_npz.py -f data/unitree_g1/custom_motion.csv \
 
 自定义 CSV 每行需包含 36 列：`base_pos(3) + base_quat xyzw(4) + 29 个关节角`。关节角按 [robots/unitree.py](source/basic_loco_lib/basic_loco_lib/robots/unitree.py) 中的 SDK 顺序排列。训练时通过 `--motion_file` 指定转换后的 NPZ；需要自定义任务配置时，可参考现有任务目录，修改 `tracking_env_cfg.py` 并注册新的任务 ID。
 
-AMP 的动作数据位于 `data/amp/`：`WalkandRun/` 用于风格奖励，`Recovery/` 用于延迟起身重置。使用 Newton 后端及仓库配套数据时无需执行上述 CSV 转换；更换数据集可通过 `--motion_file <动作数据目录>` 指定。
+AMP 动作数据**不再随仓库分发**。`data/amp/WalkandRun/` 用于风格奖励，`data/amp/Recovery/` 用于延迟起身重置，但两者都需按各自许可从官方数据集自行获取并重新生成。请参考 [data/amp/README.md](data/amp/README.md) 及各目录内的说明，将生成的 NPZ 放到 `data/amp/` 下，或通过 `--motion_file <动作数据目录>` 指定。
 
-动作数据来源与许可说明见 [data/amp/README.md](data/amp/README.md)。
+动作数据来源、许可与转换命令见 [data/amp/README.md](data/amp/README.md)。
 
 ## 2. 训练
 
@@ -126,7 +126,7 @@ python scripts/rsl_rl/train.py --task Unitree-G1-Mimic-WM-Warp --viz none \
 ### AMP：对抗式运动先验
 
 ```bash
-# Newton：标准版，默认使用 data/amp/ 下的 WalkandRun 与 Recovery 数据
+# Newton：标准版；需自行在 data/amp/ 下生成 WalkandRun 与 Recovery 数据
 python scripts/rsl_rl/train.py --task Unitree-G1-AMP --viz none presets=newton
 
 # Newton / Warp：优化版
@@ -137,7 +137,7 @@ python scripts/rsl_rl/train.py --task Unitree-G1-AMP --viz none presets=newton \
     --motion_file /path/to/motion_dir
 ```
 
-**注意：** 默认使用的 `data/amp/WalkandRun/` 与 `data/amp/Recovery/` 数据为 Newton 版本；如需使用 PhysX 后端，请重新生成对应的 PhysX 动作数据。
+**注意：** 仓库不再附带这些数据集。官方来源与转换命令见 [data/amp/README.md](data/amp/README.md)；生成的 NPZ 必须与训练后端匹配（`--backend newton` 或 `physx`）。
 
 ## 3. 回放与 ONNX 导出
 

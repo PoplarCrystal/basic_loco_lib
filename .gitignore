@@ -75,10 +75,11 @@ datasets
 *.onnx
 REF/
 
-# Ignore motion data except the AMP dataset.
+# Ignore motion data; AMP data is user-supplied (see data/amp/README.md).
 /data/*
 !/data/amp/
 !/data/amp/**
+/data/amp/**/*.npz
 
 # Keep all packaged robot assets, including meshes and USD files.
 !source/basic_loco_lib/basic_loco_lib/assets/

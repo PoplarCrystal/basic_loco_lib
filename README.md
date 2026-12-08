@@ -71,9 +71,9 @@ python scripts/mimic/csv_to_npz.py -f data/unitree_g1/custom_motion.csv \
 
 Each row of a custom CSV must contain 36 columns: `base_pos(3) + base_quat xyzw(4) + 29 joint angles`. Joint angles must follow the SDK ordering in [robots/unitree.py](source/basic_loco_lib/basic_loco_lib/robots/unitree.py). Use `--motion_file` to select the converted NPZ for training. To customize the task configuration, use an existing task directory as a reference, edit `tracking_env_cfg.py`, and register a new task ID.
 
-AMP motion data lives under `data/amp/`: `WalkandRun/` supplies the style reward, and `Recovery/` supports delayed-recovery resets. When using Newton, the accompanying dataset does not require the CSV conversion above. Use `--motion_file <motion_directory>` to select another dataset.
+AMP motion data is **not bundled** with the repository. `data/amp/WalkandRun/` supplies the style reward and `data/amp/Recovery/` supports delayed-recovery resets, but both must be regenerated from the official datasets under their licenses. Follow [data/amp/README.md](data/amp/README.md) and the notes in each directory, then place the generated NPZ files under `data/amp/` or pass `--motion_file <motion_directory>`.
 
-Motion data sources and license information: [data/amp/README.md](data/amp/README.md).
+Motion data sources, licenses, and conversion commands: [data/amp/README.md](data/amp/README.md).
 
 ## 2. Training
 
@@ -128,7 +128,7 @@ python scripts/rsl_rl/train.py --task Unitree-G1-Mimic-WM-Warp --viz none \
 ### AMP: Adversarial Motion Priors
 
 ```bash
-# Newton: standard variant, using WalkandRun and Recovery under data/amp/ by default
+# Newton: standard variant; expects regenerated WalkandRun/Recovery under data/amp/
 python scripts/rsl_rl/train.py --task Unitree-G1-AMP --viz none presets=newton
 
 # Newton / Warp: optimized variant
@@ -139,7 +139,7 @@ python scripts/rsl_rl/train.py --task Unitree-G1-AMP --viz none presets=newton \
     --motion_file /path/to/motion_dir
 ```
 
-**Note:** The default datasets in `data/amp/WalkandRun/` and `data/amp/Recovery/` are generated for Newton. To use the PhysX backend, regenerate the motion data for PhysX.
+**Note:** The repository does not ship these datasets. See [data/amp/README.md](data/amp/README.md) for the official sources and conversion commands. Generated NPZ files must match the training backend (`--backend newton` or `physx`).
 
 ## 3. Playback and ONNX export
 
